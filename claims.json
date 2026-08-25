@@ -1,0 +1,743 @@
+{
+  "schema_version": "1.0",
+  "meta": {
+    "question": "How should we design a session-notes app -- web UI for typing/pasting notes into an accumulating session, backend storage, and an LLM-powered Summarize action with a session list showing raw text, summary, and timestamps -- so the core requirements ship solidly while leaving a clean path to structured schema output, incremental re-summarization, and per-user session ownership?",
+    "initiated": "2026-08-25",
+    "audience": [
+      "engineers"
+    ],
+    "phase": "define",
+    "connectors": []
+  },
+  "claims": [
+    {
+      "id": "d001",
+      "type": "constraint",
+      "topic": "done-criteria",
+      "content": "Done looks like: Decision-ready brief with evidence",
+      "source": {
+        "origin": "stakeholder",
+        "artifact": null,
+        "connector": null
+      },
+      "evidence": "stated",
+      "status": "active",
+      "phase_added": "define",
+      "timestamp": "2026-08-25T16:23:02.435Z",
+      "conflicts_with": [],
+      "resolved_by": null,
+      "tags": [
+        "done-criteria"
+      ]
+    },
+    {
+      "id": "c001",
+      "type": "constraint",
+      "topic": "requirements",
+      "content": "Web UI must provide a text input area where a user can type or paste session notes.",
+      "source": {
+        "origin": "cli",
+        "artifact": null,
+        "connector": null
+      },
+      "evidence": "stated",
+      "status": "active",
+      "phase_added": "define",
+      "timestamp": "2026-08-25T16:24:20.462Z",
+      "conflicts_with": [],
+      "resolved_by": null,
+      "tags": []
+    },
+    {
+      "id": "c002",
+      "type": "constraint",
+      "topic": "requirements",
+      "content": "The backend accumulates submitted text into a session; new text appends to the session rather than replacing it.",
+      "source": {
+        "origin": "cli",
+        "artifact": null,
+        "connector": null
+      },
+      "evidence": "stated",
+      "status": "active",
+      "phase_added": "define",
+      "timestamp": "2026-08-25T16:24:21.277Z",
+      "conflicts_with": [],
+      "resolved_by": null,
+      "tags": []
+    },
+    {
+      "id": "c003",
+      "type": "constraint",
+      "topic": "requirements",
+      "content": "A Summarize action sends the session accumulated text to an LLM API and displays the returned summary in the web UI.",
+      "source": {
+        "origin": "cli",
+        "artifact": null,
+        "connector": null
+      },
+      "evidence": "stated",
+      "status": "active",
+      "phase_added": "define",
+      "timestamp": "2026-08-25T16:24:22.112Z",
+      "conflicts_with": [],
+      "resolved_by": null,
+      "tags": []
+    },
+    {
+      "id": "c004",
+      "type": "constraint",
+      "topic": "requirements",
+      "content": "The UI must list past sessions and let the user view each one raw text, summary, and timestamps.",
+      "source": {
+        "origin": "cli",
+        "artifact": null,
+        "connector": null
+      },
+      "evidence": "stated",
+      "status": "active",
+      "phase_added": "define",
+      "timestamp": "2026-08-25T16:24:22.977Z",
+      "conflicts_with": [],
+      "resolved_by": null,
+      "tags": []
+    },
+    {
+      "id": "c005",
+      "type": "constraint",
+      "topic": "requirements",
+      "content": "Authentication is explicitly out of scope. User identity is a dropdown of existing users plus a text input to add a new user.",
+      "source": {
+        "origin": "cli",
+        "artifact": null,
+        "connector": null
+      },
+      "evidence": "stated",
+      "status": "active",
+      "phase_added": "define",
+      "timestamp": "2026-08-25T16:24:23.819Z",
+      "conflicts_with": [],
+      "resolved_by": null,
+      "tags": [
+        "scope",
+        "auth"
+      ]
+    },
+    {
+      "id": "d002",
+      "type": "recommendation",
+      "topic": "architecture",
+      "content": "Use SQLite (better-sqlite3) as the datastore: survives restarts, needs zero infrastructure, and the schema ports to Postgres unchanged if this ever grows.",
+      "source": {
+        "origin": "cli",
+        "artifact": null,
+        "connector": null
+      },
+      "evidence": "stated",
+      "status": "superseded",
+      "phase_added": "define",
+      "timestamp": "2026-08-25T16:24:25.437Z",
+      "conflicts_with": [],
+      "resolved_by": null,
+      "tags": [
+        "storage"
+      ]
+    },
+    {
+      "id": "d003",
+      "type": "recommendation",
+      "topic": "architecture",
+      "content": "Model notes as append-only child rows of a session rather than mutating one text blob, because incremental summarization needs to know which notes a given summary already covered.",
+      "source": {
+        "origin": "cli",
+        "artifact": null,
+        "connector": null
+      },
+      "evidence": "tested",
+      "status": "active",
+      "phase_added": "define",
+      "timestamp": "2026-08-25T16:24:26.218Z",
+      "conflicts_with": [],
+      "resolved_by": null,
+      "tags": [
+        "storage",
+        "stretch-enabler"
+      ]
+    },
+    {
+      "id": "d004",
+      "type": "recommendation",
+      "topic": "architecture",
+      "content": "Store summaries as versioned rows keyed to (session_id, covered_through_note_id) instead of a single mutable column, so staleness is computable and history is preserved.",
+      "source": {
+        "origin": "cli",
+        "artifact": null,
+        "connector": null
+      },
+      "evidence": "tested",
+      "status": "active",
+      "phase_added": "define",
+      "timestamp": "2026-08-25T16:24:27.036Z",
+      "conflicts_with": [],
+      "resolved_by": null,
+      "tags": [
+        "storage",
+        "stretch-enabler"
+      ]
+    },
+    {
+      "id": "d005",
+      "type": "recommendation",
+      "topic": "architecture",
+      "content": "Call the Claude API server-side with a tool-shaped JSON schema from day one and render only the prose field for the base requirement; structured output then costs nothing extra to unlock.",
+      "source": {
+        "origin": "cli",
+        "artifact": null,
+        "connector": null
+      },
+      "evidence": "stated",
+      "status": "active",
+      "phase_added": "define",
+      "timestamp": "2026-08-25T16:24:27.884Z",
+      "conflicts_with": [],
+      "resolved_by": null,
+      "tags": [
+        "llm",
+        "stretch-enabler"
+      ]
+    },
+    {
+      "id": "x001",
+      "type": "risk",
+      "topic": "edge-cases",
+      "content": "Summarize pressed on an empty or whitespace-only session sends a contentless prompt and wastes a paid API call; the backend should reject it with a 400 before reaching the model.",
+      "source": {
+        "origin": "cli",
+        "artifact": null,
+        "connector": null
+      },
+      "evidence": "tested",
+      "status": "active",
+      "phase_added": "define",
+      "timestamp": "2026-08-25T16:24:28.711Z",
+      "conflicts_with": [],
+      "resolved_by": null,
+      "tags": []
+    },
+    {
+      "id": "x002",
+      "type": "risk",
+      "topic": "edge-cases",
+      "content": "A large paste can exceed the model context window; without a token budget check the request fails opaquely at the API boundary.",
+      "source": {
+        "origin": "cli",
+        "artifact": null,
+        "connector": null
+      },
+      "evidence": "tested",
+      "status": "active",
+      "phase_added": "define",
+      "timestamp": "2026-08-25T16:24:29.562Z",
+      "conflicts_with": [],
+      "resolved_by": null,
+      "tags": []
+    },
+    {
+      "id": "x003",
+      "type": "risk",
+      "topic": "edge-cases",
+      "content": "Double-clicking Summarize fires concurrent LLM calls, doubling cost and racing two summary writes for the same session.",
+      "source": {
+        "origin": "cli",
+        "artifact": null,
+        "connector": null
+      },
+      "evidence": "tested",
+      "status": "active",
+      "phase_added": "define",
+      "timestamp": "2026-08-25T16:24:30.468Z",
+      "conflicts_with": [],
+      "resolved_by": null,
+      "tags": []
+    },
+    {
+      "id": "x004",
+      "type": "risk",
+      "topic": "edge-cases",
+      "content": "LLM API timeout, rate limit, or 5xx must surface as a recoverable UI error without discarding the accumulated notes or leaving a half-written summary row.",
+      "source": {
+        "origin": "cli",
+        "artifact": null,
+        "connector": null
+      },
+      "evidence": "stated",
+      "status": "active",
+      "phase_added": "define",
+      "timestamp": "2026-08-25T16:24:31.353Z",
+      "conflicts_with": [],
+      "resolved_by": null,
+      "tags": []
+    },
+    {
+      "id": "x005",
+      "type": "risk",
+      "topic": "edge-cases",
+      "content": "A summary silently goes stale the moment new notes are appended after it was generated; the UI must show which notes a summary covers.",
+      "source": {
+        "origin": "cli",
+        "artifact": null,
+        "connector": null
+      },
+      "evidence": "tested",
+      "status": "active",
+      "phase_added": "define",
+      "timestamp": "2026-08-25T16:24:32.209Z",
+      "conflicts_with": [],
+      "resolved_by": null,
+      "tags": []
+    },
+    {
+      "id": "x006",
+      "type": "risk",
+      "topic": "edge-cases",
+      "content": "Calling the LLM from browser JavaScript would expose the API key to anyone who opens devtools; the key must live only in the server process environment.",
+      "source": {
+        "origin": "cli",
+        "artifact": null,
+        "connector": null
+      },
+      "evidence": "stated",
+      "status": "active",
+      "phase_added": "define",
+      "timestamp": "2026-08-25T16:24:33.054Z",
+      "conflicts_with": [],
+      "resolved_by": null,
+      "tags": [
+        "security"
+      ]
+    },
+    {
+      "id": "x007",
+      "type": "risk",
+      "topic": "edge-cases",
+      "content": "Listing sessions with full raw text inlined makes the list payload grow without bound; the list endpoint should return metadata and previews only.",
+      "source": {
+        "origin": "cli",
+        "artifact": null,
+        "connector": null
+      },
+      "evidence": "tested",
+      "status": "active",
+      "phase_added": "define",
+      "timestamp": "2026-08-25T16:24:33.938Z",
+      "conflicts_with": [],
+      "resolved_by": null,
+      "tags": [
+        "perf"
+      ]
+    },
+    {
+      "id": "x008",
+      "type": "risk",
+      "topic": "edge-cases",
+      "content": "With no auth, session IDs are the only access control; any user can read another user sessions by guessing or enumerating IDs.",
+      "source": {
+        "origin": "cli",
+        "artifact": null,
+        "connector": null
+      },
+      "evidence": "tested",
+      "status": "active",
+      "phase_added": "define",
+      "timestamp": "2026-08-25T16:24:34.783Z",
+      "conflicts_with": [],
+      "resolved_by": null,
+      "tags": [
+        "security",
+        "scope"
+      ]
+    },
+    {
+      "id": "x009",
+      "type": "risk",
+      "topic": "edge-cases",
+      "content": "Pasted notes are untrusted input that reaches both an LLM prompt and the DOM, creating prompt-injection and XSS surface if rendered or concatenated naively.",
+      "source": {
+        "origin": "cli",
+        "artifact": null,
+        "connector": null
+      },
+      "evidence": "stated",
+      "status": "active",
+      "phase_added": "define",
+      "timestamp": "2026-08-25T16:24:35.587Z",
+      "conflicts_with": [],
+      "resolved_by": null,
+      "tags": [
+        "security"
+      ]
+    },
+    {
+      "id": "x010",
+      "type": "risk",
+      "topic": "edge-cases",
+      "content": "Timestamp is ambiguous across three distinct events (session created, last note appended, last summarized); picking one silently will read as a bug in the session list.",
+      "source": {
+        "origin": "cli",
+        "artifact": null,
+        "connector": null
+      },
+      "evidence": "stated",
+      "status": "active",
+      "phase_added": "define",
+      "timestamp": "2026-08-25T16:24:36.420Z",
+      "conflicts_with": [],
+      "resolved_by": null,
+      "tags": []
+    },
+    {
+      "id": "s001",
+      "type": "recommendation",
+      "topic": "stretch-goals",
+      "content": "Incremental summarization should fold the previous summary plus only the uncovered notes, debounced on inactivity, rather than re-sending the whole transcript on every keystroke.",
+      "source": {
+        "origin": "cli",
+        "artifact": null,
+        "connector": null
+      },
+      "evidence": "stated",
+      "status": "active",
+      "phase_added": "define",
+      "timestamp": "2026-08-25T16:24:37.318Z",
+      "conflicts_with": [],
+      "resolved_by": null,
+      "tags": []
+    },
+    {
+      "id": "s002",
+      "type": "risk",
+      "topic": "stretch-goals",
+      "content": "Chained fold-style incremental summaries drift and lose early detail over many iterations; periodic full re-summarization is needed as a correction.",
+      "source": {
+        "origin": "cli",
+        "artifact": null,
+        "connector": null
+      },
+      "evidence": "stated",
+      "status": "active",
+      "phase_added": "define",
+      "timestamp": "2026-08-25T16:24:38.128Z",
+      "conflicts_with": [],
+      "resolved_by": null,
+      "tags": []
+    },
+    {
+      "id": "s003",
+      "type": "recommendation",
+      "topic": "stretch-goals",
+      "content": "Session ownership is a user_id column plus a filter applied in the data-access layer, not in each route handler, so a forgotten filter cannot leak sessions.",
+      "source": {
+        "origin": "cli",
+        "artifact": null,
+        "connector": null
+      },
+      "evidence": "stated",
+      "status": "active",
+      "phase_added": "define",
+      "timestamp": "2026-08-25T16:24:38.964Z",
+      "conflicts_with": [],
+      "resolved_by": null,
+      "tags": []
+    },
+    {
+      "id": "d006",
+      "type": "recommendation",
+      "topic": "architecture",
+      "content": "Ship a single Node/TypeScript process that serves both the JSON API and the static frontend, so there is one thing to run and one thing to deploy.",
+      "source": {
+        "origin": "cli",
+        "artifact": null,
+        "connector": null
+      },
+      "evidence": "stated",
+      "status": "superseded",
+      "phase_added": "define",
+      "timestamp": "2026-08-25T16:24:52.545Z",
+      "conflicts_with": [],
+      "resolved_by": null,
+      "tags": [
+        "simplicity"
+      ]
+    },
+    {
+      "id": "d007",
+      "type": "recommendation",
+      "topic": "architecture",
+      "content": "Stack is Python + FastAPI serving both the JSON API and the static frontend from one process, with SQLite via the stdlib sqlite3 module. Supersedes the Node/TypeScript and better-sqlite3 proposals.",
+      "source": {
+        "origin": "cli",
+        "artifact": null,
+        "connector": null
+      },
+      "evidence": "tested",
+      "status": "active",
+      "phase_added": "define",
+      "timestamp": "2026-08-25T16:51:47.974Z",
+      "conflicts_with": [],
+      "resolved_by": null,
+      "tags": []
+    },
+    {
+      "id": "d008",
+      "type": "recommendation",
+      "topic": "architecture",
+      "content": "Notes enter a session via an explicit Add-note button, one notes row per click, rather than autosaving the textarea. Clear note boundaries make seq numbering fall out for free and avoid debounce logic before the requirements are met.",
+      "source": {
+        "origin": "cli",
+        "artifact": null,
+        "connector": null
+      },
+      "evidence": "tested",
+      "status": "active",
+      "phase_added": "define",
+      "timestamp": "2026-08-25T16:51:49.056Z",
+      "conflicts_with": [],
+      "resolved_by": null,
+      "tags": []
+    },
+    {
+      "id": "s004",
+      "type": "factual",
+      "topic": "stretch-goals",
+      "content": "Stretch goal 2 decomposes into auto-triggering (the user-visible feature: the summary is always current) and folding (an implementation strategy). Debounced full re-summarization delivers the whole visible feature with no accuracy downside; folding is purely a cost optimization on top.",
+      "source": {
+        "origin": "cli",
+        "artifact": null,
+        "connector": null
+      },
+      "evidence": "stated",
+      "status": "active",
+      "phase_added": "define",
+      "timestamp": "2026-08-25T16:51:50.074Z",
+      "conflicts_with": [],
+      "resolved_by": null,
+      "tags": []
+    },
+    {
+      "id": "s005",
+      "type": "estimate",
+      "topic": "stretch-goals",
+      "content": "Folding turns summarization cost from O(N*L) to O(L + N*s) across N triggers on a session of length L with summary size s. Auto-triggering is what makes N large, so enabling the feature is what makes the optimization worth doing.",
+      "source": {
+        "origin": "cli",
+        "artifact": null,
+        "connector": null
+      },
+      "evidence": "stated",
+      "status": "active",
+      "phase_added": "define",
+      "timestamp": "2026-08-25T16:51:51.333Z",
+      "conflicts_with": [],
+      "resolved_by": null,
+      "tags": []
+    },
+    {
+      "id": "x011",
+      "type": "risk",
+      "topic": "stretch-goals",
+      "content": "Folded summaries are non-reproducible from the notes alone: identical notes yield different summaries depending on debounce timing. The versioned summaries rows preserve an audit trail but do not make the result deterministic.",
+      "source": {
+        "origin": "cli",
+        "artifact": null,
+        "connector": null
+      },
+      "evidence": "stated",
+      "status": "active",
+      "phase_added": "define",
+      "timestamp": "2026-08-25T16:51:52.363Z",
+      "conflicts_with": [],
+      "resolved_by": null,
+      "tags": []
+    },
+    {
+      "id": "x012",
+      "type": "risk",
+      "topic": "edge-cases",
+      "content": "The per-process in-flight guard becomes load-bearing once auto-summarization exists, because an auto-trigger racing a manual Summarize click is routine rather than an edge case.",
+      "source": {
+        "origin": "cli",
+        "artifact": null,
+        "connector": null
+      },
+      "evidence": "stated",
+      "status": "active",
+      "phase_added": "define",
+      "timestamp": "2026-08-25T16:51:53.378Z",
+      "conflicts_with": [],
+      "resolved_by": null,
+      "tags": []
+    },
+    {
+      "id": "p001",
+      "type": "factual",
+      "topic": "prototype",
+      "content": "A working prototype runs: FastAPI + SQLite + vanilla JS UI. A 25-assertion smoke test exercises every endpoint and the edge-case guards for x001, x002, x003, x005, x007, and x008, and all pass.",
+      "source": {
+        "origin": "cli",
+        "artifact": null,
+        "connector": null
+      },
+      "evidence": "tested",
+      "status": "active",
+      "phase_added": "define",
+      "timestamp": "2026-08-25T16:51:54.409Z",
+      "conflicts_with": [],
+      "resolved_by": null,
+      "tags": []
+    },
+    {
+      "id": "p002",
+      "type": "risk",
+      "topic": "prototype",
+      "content": "The live Claude API call in llm.py is unverified: no ANTHROPIC_API_KEY or ant profile is available in this environment, so the summarize path has never executed end to end. Request shape, schema validation, and error mapping are unconfirmed against the real API.",
+      "source": {
+        "origin": "cli",
+        "artifact": null,
+        "connector": null
+      },
+      "evidence": "stated",
+      "status": "superseded",
+      "phase_added": "define",
+      "timestamp": "2026-08-25T16:51:55.436Z",
+      "conflicts_with": [],
+      "resolved_by": null,
+      "tags": []
+    },
+    {
+      "id": "d009",
+      "type": "recommendation",
+      "topic": "cost",
+      "content": "The no-op guard is the highest-leverage token saving: when max(notes.seq) equals the latest summary covers_through_seq, serve the stored summary and make zero API calls. This turns repeated Summarize clicks from linear in transcript size into free, and costs about five lines because covers_through_seq already exists.",
+      "source": {
+        "origin": "cli",
+        "artifact": null,
+        "connector": null
+      },
+      "evidence": "tested",
+      "status": "active",
+      "phase_added": "define",
+      "timestamp": "2026-08-25T17:51:27.298Z",
+      "conflicts_with": [],
+      "resolved_by": null,
+      "tags": []
+    },
+    {
+      "id": "d010",
+      "type": "recommendation",
+      "topic": "cost",
+      "content": "A minimum-delta threshold (MIN_NEW_CHARS=80) refuses re-summarization when the uncovered tail is trivial, returning 409 with the actual character count. A first-ever summary is exempt regardless of length.",
+      "source": {
+        "origin": "cli",
+        "artifact": null,
+        "connector": null
+      },
+      "evidence": "tested",
+      "status": "active",
+      "phase_added": "define",
+      "timestamp": "2026-08-25T17:51:28.240Z",
+      "conflicts_with": [],
+      "resolved_by": null,
+      "tags": []
+    },
+    {
+      "id": "d011",
+      "type": "recommendation",
+      "topic": "cost",
+      "content": "The already-covered notes are sent as a separate content block carrying cache_control ephemeral, so repeated summarizes read that prefix at roughly 0.1x input price. previous_summary is placed after the notes rather than before them because it changes every call and would invalidate the cached prefix.",
+      "source": {
+        "origin": "cli",
+        "artifact": null,
+        "connector": null
+      },
+      "evidence": "tested",
+      "status": "active",
+      "phase_added": "define",
+      "timestamp": "2026-08-25T17:51:29.156Z",
+      "conflicts_with": [],
+      "resolved_by": null,
+      "tags": []
+    },
+    {
+      "id": "d012",
+      "type": "recommendation",
+      "topic": "cost",
+      "content": "Model choice is the largest single cost lever and is a user decision: claude-opus-5 is 5x the price of claude-haiku-4-5 per token, and summarization is not reasoning-heavy. Exposed as ANTHROPIC_MODEL; the call already runs at effort low.",
+      "source": {
+        "origin": "cli",
+        "artifact": null,
+        "connector": null
+      },
+      "evidence": "stated",
+      "status": "active",
+      "phase_added": "define",
+      "timestamp": "2026-08-25T17:51:30.080Z",
+      "conflicts_with": [],
+      "resolved_by": null,
+      "tags": []
+    },
+    {
+      "id": "x015",
+      "type": "risk",
+      "topic": "edge-cases",
+      "content": "Mapping every 4xx from the Claude API to a generic 'this is a bug' message misdirects debugging: a 401 means a bad credential, not a malformed request. AuthenticationError and PermissionDeniedError now have distinct branches ahead of the generic APIStatusError handler.",
+      "source": {
+        "origin": "cli",
+        "artifact": null,
+        "connector": null
+      },
+      "evidence": "tested",
+      "status": "active",
+      "phase_added": "define",
+      "timestamp": "2026-08-25T17:51:31.018Z",
+      "conflicts_with": [],
+      "resolved_by": null,
+      "tags": []
+    },
+    {
+      "id": "x016",
+      "type": "risk",
+      "topic": "edge-cases",
+      "content": "Bare load_dotenv() resolves .env by walking up from the calling frame's directory and can silently find nothing, leaving the API key unset with no error. Confirmed on this machine: find_dotenv() returned empty while dotenv_values('.env') read the key fine. Fixed by passing an explicit path anchored to the module directory.",
+      "source": {
+        "origin": "cli",
+        "artifact": null,
+        "connector": null
+      },
+      "evidence": "tested",
+      "status": "active",
+      "phase_added": "define",
+      "timestamp": "2026-08-25T17:51:31.915Z",
+      "conflicts_with": [],
+      "resolved_by": null,
+      "tags": []
+    },
+    {
+      "id": "p003",
+      "type": "factual",
+      "topic": "prototype",
+      "content": "Live API verification is still blocked: the key in .env returns 401 authentication_error 'API key is invalid' on every request shape tested, including a bare request with no output_config or cache_control. Request construction is therefore not implicated. Supersedes p002.",
+      "source": {
+        "origin": "cli",
+        "artifact": null,
+        "connector": null
+      },
+      "evidence": "tested",
+      "status": "active",
+      "phase_added": "define",
+      "timestamp": "2026-08-25T17:51:32.836Z",
+      "conflicts_with": [],
+      "resolved_by": null,
+      "tags": []
+    }
+  ]
+}

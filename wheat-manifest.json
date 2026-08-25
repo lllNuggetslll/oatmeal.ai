@@ -1,0 +1,121 @@
+{
+  "generated": "2026-08-25T17:51:40.096Z",
+  "generator": "generate-manifest.js",
+  "claims_hash": "a4b6e3e",
+  "topics": {
+    "done-criteria": {
+      "claims": [
+        "d001"
+      ],
+      "files": [],
+      "sprint": "current",
+      "evidence_level": "stated"
+    },
+    "requirements": {
+      "claims": [
+        "c001",
+        "c002",
+        "c003",
+        "c004",
+        "c005"
+      ],
+      "files": [],
+      "sprint": "current",
+      "evidence_level": "stated"
+    },
+    "architecture": {
+      "claims": [
+        "d002",
+        "d003",
+        "d004",
+        "d005",
+        "d006",
+        "d007",
+        "d008"
+      ],
+      "files": [],
+      "sprint": "current",
+      "evidence_level": "tested"
+    },
+    "edge-cases": {
+      "claims": [
+        "x001",
+        "x002",
+        "x003",
+        "x004",
+        "x005",
+        "x006",
+        "x007",
+        "x008",
+        "x009",
+        "x010",
+        "x012",
+        "x015",
+        "x016"
+      ],
+      "files": [],
+      "sprint": "current",
+      "evidence_level": "tested"
+    },
+    "stretch-goals": {
+      "claims": [
+        "s001",
+        "s002",
+        "s003",
+        "s004",
+        "s005",
+        "x011"
+      ],
+      "files": [],
+      "sprint": "current",
+      "evidence_level": "stated"
+    },
+    "prototype": {
+      "claims": [
+        "p001",
+        "p002",
+        "p003"
+      ],
+      "files": [],
+      "sprint": "current",
+      "evidence_level": "tested"
+    },
+    "cost": {
+      "claims": [
+        "d009",
+        "d010",
+        "d011",
+        "d012"
+      ],
+      "files": [],
+      "sprint": "current",
+      "evidence_level": "tested"
+    }
+  },
+  "sprints": {
+    "how-should-we-design": {
+      "question": "How should we design a session-notes app -- web UI for typing/pasting notes into an accumulating session, backend storage, and an LLM-powered Summarize action with a session list showing raw text, summary, and timestamps -- so the core requirements ship solidly while leaving a clean path to structured schema output, incremental re-summarization, and per-user session ownership?",
+      "phase": "define",
+      "claims_count": 39,
+      "active_claims": 36,
+      "path": ".",
+      "status": "active",
+      "last_git_activity": null,
+      "git_commit_count": 0
+    }
+  },
+  "files": {
+    "../../../../../../../../../Desktop/bola ai/templates/index.html": {
+      "topics": [
+        "cartography"
+      ],
+      "type": "other"
+    },
+    "wheat-manifest.json": {
+      "topics": [
+        "cartography"
+      ],
+      "type": "config"
+    }
+  }
+}

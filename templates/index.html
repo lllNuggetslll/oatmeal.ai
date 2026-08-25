@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>oatmeal.ai</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header>
+    <h1>oatmeal<span class="dot">.ai</span></h1>
+    <div class="user-bar">
+      <label for="user-select">User</label>
+      <select id="user-select"></select>
+      <input id="new-user" type="text" placeholder="Add a user…" maxlength="80">
+      <button id="add-user">Add</button>
+    </div>
+  </header>
+
+  <div id="error" class="error" hidden></div>
+
+  <main>
+    <aside>
+      <div class="pane-head">
+        <h2>Sessions</h2>
+        <button id="new-session">New</button>
+      </div>
+      <ul id="session-list"></ul>
+    </aside>
+
+    <section id="detail">
+      <p class="empty">Pick a session, or create a new one.</p>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
